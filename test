@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Valentine 💖</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        #question {
+            margin-top: 100px;
+        }
+
+        h1 {
+            margin-bottom: 40px;
+        }
+
+        button {
+            font-size: 20px;
+            padding: 15px 30px;
+            margin: 10px;
+            cursor: pointer;
+            transition: transform 0.3s, opacity 0.3s;
+            position: relative;
+        }
+
+        #oui {
+            background-color: pink;
+            border: none;
+            border-radius: 10px;
+            z-index: 2;
+        }
+
+        #non {
+            background-color: lightgray;
+            border: none;
+            border-radius: 10px;
+            z-index: 1;
+        }
+
+        /* Page victoire */
+        #victory {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: white;
+        }
+
+        #victory h1 {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 60px;
+            color: hotpink;
+            z-index: 10;
+        }
+
+        canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="question">
+        <h1>Veux-tu être ma Valentine ? 💘</h1>
+        <button id="oui">Oui</button>
+        <button id="non">Non</button>
+    </div>
+
+    <div id="victory">
+        <h1>OUIII SUPER TU ES MA VALENTINE ! 🎉💖</h1>
+        <canvas id="confetti"></canvas>
+    </div>
+
+    <script>
+        let scaleOui = 1;
+        let scaleNon = 1;
+
+        const btnOui = document.getElementById("oui");
+        const btnNon = document.getElementById("non");
+        const question = document.getElementById("question");
+        const victory = document.getElementById("victory");
+
+        btnNon.addEventListener("click", () => {
+            scaleOui += 0.2;
+            scaleNon -= 0.1;
+            if (scaleNon < 0.3) scaleNon = 0.3;
+
+            btnOui.style.transform = `scale(${scaleOui})`;
+            btnNon.style.transform = `scale(${scaleNon})`;
+
+            // 🔍 Détection de superposition
+            const rectOui = btnOui.getBoundingClientRect();
+            const rectNon = btnNon.getBoundingClientRect();
+
+            const overlap = !(
+                rectOui.right < rectNon.left ||
+                rectOui.left > rectNon.right ||
+                rectOui.bottom < rectNon.top ||
+                rectOui.top > rectNon.bottom
+            );
+
+            if (overlap) {
+                btnNon.style.opacity = "0";
+                setTimeout(() => btnNon.style.display = "none", 300);
+            }
+        });
+
+        // 🎉 CONFETTIS 🎉
+        const canvas = document.getElementById("confetti");
+        const ctx = canvas.getContext("2d");
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener("resize", resizeCanvas);
+
+        let confettis = [];
+
+        function createConfetti() {
+            confettis = [];
+            for (let i = 0; i < 250; i++) {
+                confettis.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * -canvas.height,
+                    size: Math.random() * 6 + 4,
+                    speed: Math.random() * 4 + 2,
+                    color: `hsl(${Math.random() * 360}, 100%, 60%)`
+                });
+            }
+        }
+
+        function drawConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            confettis.forEach(c => {
+                ctx.fillStyle = c.color;
+                ctx.fillRect(c.x, c.y, c.size, c.size);
+                c.y += c.speed;
+                if (c.y > canvas.height) c.y = -10;
+            });
+        }
+
+        function animateConfetti() {
+            drawConfetti();
+            requestAnimationFrame(animateConfetti);
+        }
+
+        btnOui.addEventListener("click", () => {
+            question.style.display = "none";
+            victory.style.display = "block";
+            createConfetti();
+            animateConfetti();
+        });
+    </script>
+
+</body>
+</html>
